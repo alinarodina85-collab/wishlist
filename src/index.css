@@ -1,0 +1,36 @@
+:root {
+  --wish-bg-milk: #fbf7f4;
+  --wish-surface-beige: #f5ede5;
+  --wish-accent-terracotta: #c96b50;
+  --wish-accent-terracotta-dark: #b35a42;
+  --wish-text-dark-brown: #3e2a22;
+  --wish-text-muted: #6e564a;
+  --wish-border: #e8dccf;
+  --wish-status-done: #8fa38b;
+  --wish-status-done-text: #4f5d4d;
+  --wish-status-want: #c96b50;
+
+  /* Mantine input theming — declared globally so portalled content
+     (modal) uses the same palette as the rest of the app */
+  --input-bd: var(--wish-border);
+  --input-bd-focus: var(--wish-accent-terracotta);
+  --input-bg: var(--wish-bg-milk);
+  --input-color: var(--wish-text-dark-brown);
+  --input-placeholder-color: var(--wish-text-muted);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--wish-bg-milk);
+  color: var(--wish-text-dark-brown);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
