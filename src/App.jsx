@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react'
 import { Header } from './components/Header'
 import { WishlistEmpty } from './components/WishlistEmpty'
@@ -8,18 +9,17 @@ import { useWishlist } from './hooks/useWishlist'
 import { useAuth } from './hooks/useAuth'
 import './App.css'
 
-export default function App() {
+function WishlistPage({ user, onLogout }) {
   const [isModalOpen, setModalOpen] = useState(false)
-  const { items, addItem, toggleStatus, removeItem } = useWishlist()
-  const { user, login, logout, errors } = useAuth()
-
-  if (!user) {
-    return <LoginForm onLogin={login} errors={errors} />
-  }
+  const { items, addItem, toggleStatus, removeItem } = useWishlist(user.email)
 
   return (
     <div className="app">
-      <Header user={user} onLogout={logout} onAddClick={() => setModalOpen(true)} />
+      <Header
+        user={user}
+        onLogout={onLogout}
+        onAddClick={() => setModalOpen(true)}
+      />
 
       <main className="wishlist-container">
         {items.length === 0 ? (
@@ -44,5 +44,21 @@ export default function App() {
         onAdd={addItem}
       />
     </div>
+  )
+}
+
+export default function App() {
+  const { user, login, logout, errors } = useAuth()
+
+  if (!user) {
+    return <LoginForm onLogin={login} errors={errors} />
+  }
+
+  return (
+    <WishlistPage
+      key={user.email.trim().toLowerCase()}
+      user={user}
+      onLogout={logout}
+    />
   )
 }

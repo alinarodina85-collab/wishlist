@@ -25,10 +25,12 @@ Object.defineProperty(window, 'localStorage', {
   value: storage,
   configurable: true,
 })
-const STORAGE_KEY = 'wishlist:items:v1'
 
-function TestApp() {
-  const { items, addItem, toggleStatus, removeItem } = useWishlist()
+const getStorageKey = (email) =>
+  `wishlist:items:v1:${encodeURIComponent(email.trim().toLowerCase())}`
+
+function TestApp({ email }) {
+  const { items, addItem, toggleStatus, removeItem } = useWishlist(email)
 
   return (
     <div>
@@ -56,12 +58,12 @@ afterEach(() => {
 
 describe('useWishlist', () => {
   it('starts with an empty list', () => {
-    render(<TestApp />)
+    render(<TestApp email="first@mail.com" />)
     expect(screen.getByTestId('items').textContent).toBe('[]')
   })
 
   it('adds an item and trims its text', async () => {
-    render(<TestApp />)
+    render(<TestApp email="first@mail.com" />)
     fireEvent.click(screen.getByText('Add'))
 
     await waitFor(() => {
@@ -74,7 +76,7 @@ describe('useWishlist', () => {
   })
 
   it('changes an item status', async () => {
-    render(<TestApp />)
+    render(<TestApp email="first@mail.com" />)
     fireEvent.click(screen.getByText('Add'))
     fireEvent.click(screen.getByText('Toggle'))
 
@@ -85,7 +87,7 @@ describe('useWishlist', () => {
   })
 
   it('removes an item', async () => {
-    render(<TestApp />)
+    render(<TestApp email="first@mail.com" />)
     fireEvent.click(screen.getByText('Add'))
     fireEvent.click(screen.getByText('Remove'))
 
@@ -94,9 +96,52 @@ describe('useWishlist', () => {
     })
   })
 
-  it('handles invalid data in window.localStorage', () => {
-    window.localStorage.setItem(STORAGE_KEY, '{invalid json')
-    render(<TestApp />)
+  it('handles invalid data in localStorage', () => {
+    window.localStorage.setItem(
+      getStorageKey('first@mail.com'),
+      '{invalid json',
+    )
+    render(<TestApp email="first@mail.com" />)
     expect(screen.getByTestId('items').textContent).toBe('[]')
+  })
+
+  it('keeps different users wishes separate', async () => {
+    const firstUser = render(<TestApp email="first@mail.com" />)
+
+    fireEvent.click(screen.getByText('Add'))
+
+    await waitFor(() => {
+      expect(JSON.parse(screen.getByTestId('items').textContent)).toHaveLength(1)
+    })
+
+    firstUser.unmount()
+
+    render(<TestApp email="second@mail.com" />)
+
+    expect(screen.getByTestId('items').textContent).toBe('[]')
+  })
+
+  it('restores a users wishes after returning to their account', async () => {
+    const firstUser = render(<TestApp email="first@mail.com" />)
+
+    fireEvent.click(screen.getByText('Add'))
+
+    await waitFor(() => {
+      expect(JSON.parse(screen.getByTestId('items').textContent)).toHaveLength(1)
+    })
+
+    firstUser.unmount()
+
+    const secondUser = render(<TestApp email="second@mail.com" />)
+    expect(screen.getByTestId('items').textContent).toBe('[]')
+    secondUser.unmount()
+
+    render(<TestApp email="first@mail.com" />)
+
+    await waitFor(() => {
+      const items = JSON.parse(screen.getByTestId('items').textContent)
+      expect(items).toHaveLength(1)
+      expect(items[0].title).toBe('Test wish')
+    })
   })
 })

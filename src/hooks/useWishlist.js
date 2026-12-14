@@ -1,14 +1,18 @@
+
 import { useCallback, useEffect, useState } from 'react'
 import { CATEGORIES, STATUS_DONE, STATUS_WANT } from '../constants'
 
-const STORAGE_KEY = 'wishlist:items:v1'
+function getStorageKey(email) {
+  return `wishlist:items:v1:${encodeURIComponent(email.trim().toLowerCase())}`
+}
 
-function loadItems() {
+function loadItems(storageKey) {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
+    const raw = window.localStorage.getItem(storageKey)
     if (!raw) return []
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
+
     return parsed.filter(
       (item) =>
         item &&
@@ -28,16 +32,27 @@ function createId() {
   return `wish-${Date.now()}-${Math.random().toString(16).slice(2)}`
 }
 
-export function useWishlist() {
-  const [items, setItems] = useState(loadItems)
+export function useWishlist(email) {
+  const storageKey = email ? getStorageKey(email) : null
+  const [items, setItems] = useState(() =>
+    storageKey ? loadItems(storageKey) : [],
+  )
 
   useEffect(() => {
+    if (!storageKey) return
+
+    setItems(loadItems(storageKey))
+  }, [storageKey])
+
+  useEffect(() => {
+    if (!storageKey) return
+
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+      window.localStorage.setItem(storageKey, JSON.stringify(items))
     } catch {
-      // localStorage may be unavailable (private mode / quota) — app still works in memory
+      // localStorage may be unavailable
     }
-  }, [items])
+  }, [items, storageKey])
 
   const addItem = useCallback(({ title, description, category }) => {
     setItems((prev) => [
