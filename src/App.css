@@ -390,3 +390,63 @@
     height: 44px;
   }
 }
+
+/* ---------- Wishlist statistics ---------- */
+
+.wishlist-stats {
+  background-color: var(--wish-surface-beige);
+  border: 1px solid var(--wish-border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.wishlist-stats h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--wish-text-dark-brown);
+}
+
+.stats-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 16px;
+  color: var(--wish-text-muted);
+  font-size: 14px;
+}
+
+.stats-numbers strong {
+  color: var(--wish-text-dark-brown);
+  font-size: 17px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background-color: var(--wish-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: var(--wish-status-done);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.wishlist-stats p {
+  margin: 10px 0 0;
+  color: var(--wish-text-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 639px) {
+  .stats-numbers {
+    gap: 10px;
+    flex-direction: column;
+  }
+}
+
