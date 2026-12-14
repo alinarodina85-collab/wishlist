@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react'
+import { SegmentedControl } from '@mantine/core'
 import { Header } from './components/Header'
 import { WishlistEmpty } from './components/WishlistEmpty'
 import { WishCard } from './components/WishCard'
@@ -7,11 +8,12 @@ import { AddWishModal } from './components/AddWishModal'
 import { LoginForm } from './components/LoginForm'
 import { useWishlist } from './hooks/useWishlist'
 import { useAuth } from './hooks/useAuth'
-import { STATUS_DONE } from './constants'
+import { STATUS_DONE, STATUS_WANT } from './constants'
 import './App.css'
 
 function WishlistPage({ user, onLogout }) {
   const [isModalOpen, setModalOpen] = useState(false)
+  const [statusFilter, setStatusFilter] = useState('all')
   const { items, addItem, toggleStatus, removeItem } = useWishlist(user.email)
 
   const completed = items.filter((item) => item.status === STATUS_DONE).length
@@ -19,6 +21,12 @@ function WishlistPage({ user, onLogout }) {
   const progress = items.length
     ? Math.round((completed / items.length) * 100)
     : 0
+
+  const filteredItems = items.filter((item) => {
+    if (statusFilter === 'want') return item.status === STATUS_WANT
+    if (statusFilter === 'done') return item.status === STATUS_DONE
+    return true
+  })
 
   return (
     <div className="app">
@@ -48,16 +56,34 @@ function WishlistPage({ user, onLogout }) {
         {items.length === 0 ? (
           <WishlistEmpty />
         ) : (
-          <div className="wishlist">
-            {items.map((wish) => (
-              <WishCard
-                key={wish.id}
-                wish={wish}
-                onToggle={toggleStatus}
-                onDelete={removeItem}
-              />
-            ))}
-          </div>
+          <>
+            <SegmentedControl
+              fullWidth
+              mb="md"
+              value={statusFilter}
+              onChange={setStatusFilter}
+              data={[
+                { label: 'Все', value: 'all' },
+                { label: 'Хочу', value: 'want' },
+                { label: 'Выполнено', value: 'done' },
+              ]}
+            />
+
+            {filteredItems.length === 0 ? (
+              <p>В этой категории пока нет желаний.</p>
+            ) : (
+              <div className="wishlist">
+                {filteredItems.map((wish) => (
+                  <WishCard
+                    key={wish.id}
+                    wish={wish}
+                    onToggle={toggleStatus}
+                    onDelete={removeItem}
+                  />
+                ))}
+              </div>
+            )}
+          </>
         )}
       </main>
 
